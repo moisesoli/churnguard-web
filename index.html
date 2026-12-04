@@ -1,65 +1,229 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <!-- Ensures the page adapts well to small screens (mobile/tablets) -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChurnGuard — Login</title>
-
-    <!-- Imports Bootstrap 5 CSS directly from the internet (CDN) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Imports our stylesheet -->
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnGuard — Customer Retention &amp; Decision Support Platform</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<!-- bg-light gives a light gray background; d-flex + vh-100 centers the card in the middle of the screen -->
-<body class="bg-light d-flex align-items-center justify-content-center vh-100">
+<body>
+  <!-- Login Screen -->
+  <section id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">ChurnGuard</div>
+      <h1>Sign In</h1>
+      <p class="login-subtitle">Access the churn monitoring and decision support platform.</p>
 
-    <!-- Main login form card -->
-    <div class="card shadow-sm p-4" style="width: 100%; max-width: 400px;">
-        
-        <!-- Card header -->
-        <div class="text-center mb-4">
-            <h3 class="fw-bold text-primary mb-1">ChurnGuard</h3>
-            <p class="text-muted small">Decision Support & Retention</p>
-        </div>
+      <form id="login-form" class="login-form">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" required value="moises.oliveira@churnguard.com" />
 
-        <!-- Error box: starts hidden (d-none) and only appears if login fails -->
-        <div id="error-message" class="alert alert-danger d-none py-2 small" role="alert"></div>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" required value="1234" />
 
-        <!-- Authentication form -->
-        <form id="login-form">
-            <div class="mb-3">
-                <label for="email" class="form-label small fw-semibold">Email</label>
-                <!-- The 'required' attribute prevents submitting empty -->
-                <input type="email" id="email" class="form-control" placeholder="moises@churnguard.com" required>
-            </div>
+        <p id="login-error" class="login-error hidden"></p>
 
-            <div class="mb-3">
-                <label for="password" class="form-label small fw-semibold">Password</label>
-                <input type="password" id="password" class="form-control" placeholder="123" required>
-            </div>
+        <button class="btn btn-primary btn-full" type="submit">Sign In</button>
+      </form>
 
-            <button type="submit" class="btn btn-primary w-100 fw-semibold mt-2">
-                Sign In
-            </button>
-        </form>
-
-        <hr class="my-3">
-
-        <!-- Shortcuts for quick testing without typing the email every time -->
-        <div class="text-center">
-            <small class="text-muted d-block mb-2">Quick fill (TP1):</small>
-            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('moises@churnguard.com')">
-                Manager (Moisés)
-            </button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="fillDemo('admin@churnguard.com')">
-                Admin
-            </button>
-        </div>
+      <div class="login-help">
+        <strong>Demo accounts:</strong><br />
+        Manager: <code>moises.oliveira@churnguard.com</code> / <code>1234</code><br />
+        Admin: <code>admin@churnguard.com</code> / <code>admin123</code>
+      </div>
     </div>
+  </section>
 
-    <!-- Loads our authentication JavaScript at the end of the body -->
-    <script src="js/auth.js"></script>
+  <!-- Main Application -->
+  <div id="app-shell" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="brand">ChurnGuard</div>
+
+      <div class="sidebar-group-title">Main Navigation</div>
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-view="customers" type="button">Customers &amp; Risk</button>
+        <button class="nav-btn" data-view="dashboard" type="button">Executive Dashboard</button>
+        <button class="nav-btn" data-view="telemetry" type="button">Actions &amp; Telemetry</button>
+      </nav>
+
+      <div id="admin-menu-group" class="hidden">
+        <div class="sidebar-group-title">Administration</div>
+        <nav class="nav-menu">
+          <button class="nav-btn" data-view="users" type="button">Users</button>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">At-Risk Customer Monitoring</h1>
+          <p id="page-subtitle">Automated churn risk diagnostics and decision support system.</p>
+        </div>
+
+        <div class="topbar-actions">
+          <input id="search-input" type="search" placeholder="Search company..." aria-label="Search company" />
+          <button id="reset-btn" class="btn btn-secondary" type="button">Reset Demo Data</button>
+          <div class="user-pill">
+            <span id="user-name">User</span>
+            <small id="user-role">Role</small>
+          </div>
+          <button id="logout-btn" class="btn btn-outline" type="button">Sign Out</button>
+        </div>
+      </header>
+
+      <!-- View 1: Customers & Risk -->
+      <section id="view-customers" class="view-section">
+        <div class="filters-bar">
+          <label>
+            Filter by Risk:
+            <select id="risk-filter">
+              <option value="All">All Risk Levels</option>
+              <option value="Critical">Critical</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </label>
+
+          <label>
+            Filter by Plan:
+            <select id="plan-filter">
+              <option value="All">All Plans</option>
+              <option value="Enterprise">Enterprise</option>
+              <option value="Pro">Pro</option>
+              <option value="Basic">Basic</option>
+            </select>
+          </label>
+
+          <span id="customer-counter" class="counter-badge">Showing: 0 customers</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="customers-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Client Company</th>
+                <th>Plan</th>
+                <th>Usage Time (Month)</th>
+                <th>Error Tickets</th>
+                <th>CSAT (1-5)</th>
+                <th>Churn Score</th>
+                <th>Risk Level</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 2: Executive Dashboard -->
+      <section id="view-dashboard" class="view-section hidden">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="risk-summary" id="risk-summary"></div>
+      </section>
+
+      <!-- View 3: Actions & Telemetry -->
+      <section id="view-telemetry" class="view-section hidden">
+        <h2>Retention Actions &amp; Decision Logs</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Customer</th>
+                <th>User</th>
+                <th>Action Taken</th>
+                <th>Decision Time</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- View 4: Users (Admin) -->
+      <section id="view-users" class="view-section hidden">
+        <h2>System Users</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Last Login</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Diagnostic & Decision Support Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <section class="modal-card">
+      <header class="modal-header">
+        <h2 id="modal-title">Risk Diagnostic &amp; Decision Support</h2>
+        <button id="close-modal-btn" class="btn-close" type="button" aria-label="Close">&times;</button>
+      </header>
+
+      <div class="modal-body">
+        <div class="telemetry-banner">
+          <span>HCI Telemetry — Analysis time:</span>
+          <strong id="analysis-timer">0.0s</strong>
+        </div>
+
+        <div class="modal-summary-grid">
+          <div class="info-box">
+            <h3 id="modal-company"></h3>
+            <p>Current Plan: <strong id="modal-plan"></strong></p>
+            <p>Usage Time: <strong id="modal-usage"></strong></p>
+            <p>Error Tickets: <strong id="modal-tickets"></strong></p>
+            <p>CSAT Rating: <strong id="modal-csat"></strong></p>
+          </div>
+          <div class="score-box">
+            <span>PREDICTIVE CHURN SCORE</span>
+            <div id="modal-score" class="score-value">0%</div>
+            <span id="modal-badge" class="risk-badge">Low</span>
+          </div>
+        </div>
+
+        <div class="modal-block">
+          <h3>Critical Risk Factors Identified by Model</h3>
+          <ul id="modal-factors" class="factors-list"></ul>
+        </div>
+
+        <form id="dss-action-form" class="modal-block">
+          <p class="suggestion-box">
+            <strong>Automated Recommendation:</strong> <span id="modal-suggestion"></span>
+          </p>
+
+          <label for="action-select">Select action to execute:</label>
+          <select id="action-select" required>
+            <option value="Schedule Immediate Support Call">Schedule Immediate Support Call</option>
+            <option value="Offer Training / Onboarding Session">Offer Training / Onboarding Session</option>
+            <option value="Apply Retention Discount / Offer">Apply Retention Discount / Offer</option>
+            <option value="Monthly Preventive Follow-up">Monthly Preventive Follow-up</option>
+          </select>
+
+          <label for="notes-input">Manager Notes / Observations:</label>
+          <textarea id="notes-input" rows="3" placeholder="e.g., Contacted technical lead regarding open tickets..."></textarea>
+
+          <div class="modal-footer">
+            <button id="cancel-modal-btn" class="btn btn-secondary" type="button">Cancel</button>
+            <button class="btn btn-primary" type="submit">Confirm Action &amp; Log Decision</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
